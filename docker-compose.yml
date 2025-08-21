@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  jira-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: jira-mcp-server
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8000}:8000"  # FastAPI health endpoint + MCP server protocol
+    environment:
+      # Jira configuration
+      - JIRA_BASE_URL=${JIRA_BASE_URL}
+      - JIRA_EMAIL=${JIRA_EMAIL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      # Server configuration
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      # HTTP client configuration
+      - HTTP_TIMEOUT=${HTTP_TIMEOUT:-30.0}
+      - HTTP_MAX_RETRIES=${HTTP_MAX_RETRIES:-3}
+    volumes:
+      # Mount logs directory for persistence
+      - ./logs:/app/logs
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${SERVER_PORT:-8000}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Development service with hot reload
+  jira-mcp-server-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: jira-mcp-server-dev
+    restart: unless-stopped
+    ports:
+      - "8001:8000"  # Fixed port for development service
+    environment:
+      # Jira configuration
+      - JIRA_BASE_URL=${JIRA_BASE_URL}
+      - JIRA_EMAIL=${JIRA_EMAIL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      # Server configuration
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
+      # HTTP client configuration
+      - HTTP_TIMEOUT=${HTTP_TIMEOUT:-30.0}
+      - HTTP_MAX_RETRIES=${HTTP_MAX_RETRIES:-3}
+    volumes:
+      # Mount source code for development
+      - .:/app
+      - ./logs:/app/logs
+    networks:
+      - mcp-network
+    command: ["uvicorn", "jira_mcp_server:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    profiles:
+      - dev
+
+networks:
+  mcp-network:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local

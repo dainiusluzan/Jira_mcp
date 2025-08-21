@@ -1,0 +1,38 @@
+# Jira MCP Server Dependencies
+# Core MCP SDK for Model Context Protocol (with CLI support)
+mcp[cli]==1.13.0
+
+# HTTP client for Jira API communication
+httpx==0.28.1
+
+# Environment variable management
+python-dotenv==1.1.1
+
+# FastAPI for health check endpoint and underlying web framework
+fastapi==0.116.1
+
+# ASGI server for running the application
+uvicorn==0.35.0
+
+# Pydantic for data validation and settings management
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# Additional dependencies that come with MCP SDK
+httpx-sse==0.4.1
+jsonschema==4.25.1
+python-multipart==0.0.20
+sse-starlette==3.0.2
+
+# Testing dependencies
+pytest>=8.2.0
+pytest-asyncio>=0.24.0
+pytest-httpx>=0.28.0
+pytest-cov>=4.1.0
+httpx==0.28.1
+requests==2.31.0
+psutil==6.1.0
+
+# Observability and logging
+prometheus-client==0.20.0
+structlog==24.1.0

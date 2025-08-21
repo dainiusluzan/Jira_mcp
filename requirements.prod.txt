@@ -1,0 +1,31 @@
+# Production dependencies for Jira MCP Server
+
+# Core MCP and HTTP client
+mcp==1.13.0
+typer==0.16.1
+click==8.2.1
+httpx==0.28.1
+
+# Configuration and environment
+python-dotenv==1.1.1
+
+# Web framework (for health endpoints)
+fastapi==0.116.1
+uvicorn==0.35.0
+
+# Data validation and settings
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# MCP protocol support
+httpx-sse==0.4.1
+jsonschema==4.25.1
+python-multipart==0.0.20
+sse-starlette==3.0.2
+
+# Observability and logging
+prometheus-client==0.20.0
+structlog==24.1.0
+
+# System monitoring (optional, for metrics)
+psutil==6.1.0
